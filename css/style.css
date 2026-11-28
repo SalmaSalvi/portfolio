@@ -239,3 +239,12 @@ header.top nav a.on{border-color:var(--accent);color:var(--accent-text)}
 .btn:hover{background:var(--accent);color:var(--accent-ink)}
 footer{border-top:1px solid var(--rule);padding:1.25rem 0 2rem;color:var(--muted);font-size:.9rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* skip link, keyboard focus, back to top */
+.skip{position:absolute;left:1rem;top:-5rem;z-index:100;padding:.6rem 1rem;background:var(--accent);color:var(--accent-ink);border-radius:8px;font-weight:600;text-decoration:none}
+.skip:focus{top:calc(env(safe-area-inset-top,0px) + .75rem)}
+main:focus{outline:none}
+.totop{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:40;width:3rem;height:3rem;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--paper);color:var(--accent-text);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .3s ease,transform .3s ease,visibility .3s,background-color .3s ease,color .2s ease,box-shadow .3s ease}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.totop:hover{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent),0 0 22px 2px var(--glow),0 0 46px 6px color-mix(in srgb,var(--accent) 22%,transparent)}
