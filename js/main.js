@@ -118,3 +118,11 @@ btn.addEventListener("click",function(e){
   }).catch(fail);
 });
 })();
+
+(function(){
+var b=document.querySelector(".totop");if(!b)return;
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function t(){b.classList.toggle("show",window.scrollY>500)}
+addEventListener("scroll",t,{passive:true});t();
+b.addEventListener("click",function(){window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});var l=document.querySelector(".logo");if(l)l.focus({preventScroll:true})});
+})();
