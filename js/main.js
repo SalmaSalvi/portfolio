@@ -59,6 +59,11 @@ function gather(){
     acts:[].map.call(d.querySelectorAll("#activities .hl > div"),function(c){return {t:txt(c.querySelector("h3")),s:txt(c.querySelector("h4")),p:[].map.call(c.querySelectorAll("p"),txt)}})
   };
 }
+function loadPhoto(doc){return new Promise(function(res,rej){var el=d.querySelector(".hero .avatar");if(!el)return rej();var im=new Image();im.crossOrigin="anonymous";
+  im.onload=function(){try{var S=300,c=d.createElement("canvas");c.width=c.height=S;var g=c.getContext("2d");g.beginPath();g.arc(S/2,S/2,S/2,0,Math.PI*2);g.clip();
+    var W0=im.naturalWidth,H0=im.naturalHeight,m=Math.min(W0,H0)*.78,sx=(W0-m)/2,sy=(H0-m)*.2;g.drawImage(im,sx,sy,m,m,0,0,S,S);
+    fetch(c.toDataURL("image/png")).then(function(r){return r.arrayBuffer()}).then(function(b){return doc.embedPng(b)}).then(res,rej)}catch(e){rej(e)}};
+  im.onerror=rej;im.src=el.currentSrc||el.src})}
 async function build(x){
   var PL=window.PDFLib,doc=await PL.PDFDocument.create();
   var F=await doc.embedFont(PL.StandardFonts.Helvetica),B=await doc.embedFont(PL.StandardFonts.HelveticaBold);
@@ -68,13 +73,15 @@ async function build(x){
   function wrap(t,f,s,w){var out=[],cur="";t.split(" ").forEach(function(wd){var tr=cur?cur+" "+wd:wd;if(cur&&f.widthOfTextAtSize(tr,s)>w){out.push(cur);cur=wd}else cur=tr});if(cur)out.push(cur);return out}
   function justLine(l,x,by,f,s,ws){var PLb=PL;page.setFont(f);var key=page.getFont()[1];
     page.pushOperators(PLb.beginText(),PLb.setFillingRgbColor(0,0,0),PLb.setFontAndSize(key,s),PLb.setWordSpacing(ws),PLb.moveText(x,by),PLb.showText(f.encodeText(l)),PLb.setWordSpacing(0),PLb.endText())}
-  function para(t,o){o=o||{};t=clean(t);if(!t)return;var f=o.bold?B:F,s=o.size||10.5,lh=s*1.4,ind=o.indent||0,w=CW-ind,al=o.align||"justify",ls=wrap(t,f,s,w);
+  function para(t,o){o=o||{};t=clean(t);if(!t)return;var f=o.bold?B:F,s=o.size||10.5,ind=o.indent||0,w=o.w||CW-ind,x0=o.x0!=null?o.x0:M+ind,al=o.align||"justify";
+    if(o.fit)while(s>8&&f.widthOfTextAtSize(t,s)>w)s-=.25;
+    var lh=s*1.4,ls=wrap(t,f,s,w);
     ls.forEach(function(l,i){if(y-lh<M)np();
       if(o.bullet&&i===0)page.drawText("\u2022",{x:M+2,y:y-s,size:s,font:F,color:K});
-      var lw=f.widthOfTextAtSize(l,s),x=M+ind,n=l.split(" ").length-1;
-      if(al==="center")page.drawText(l,{x:M+(CW-lw)/2,y:y-s,size:s,font:f,color:K});
-      else if(al==="justify"&&i<ls.length-1&&n>0&&(w-lw)/n<8)justLine(l,x,y-s,f,s,(w-lw)/n);
-      else page.drawText(l,{x:x,y:y-s,size:s,font:f,color:K});
+      var lw=f.widthOfTextAtSize(l,s),n=l.split(" ").length-1;
+      if(al==="center")page.drawText(l,{x:x0+(w-lw)/2,y:y-s,size:s,font:f,color:K});
+      else if(al==="justify"&&i<ls.length-1&&n>0&&(w-lw)/n<8)justLine(l,x0,y-s,f,s,(w-lw)/n);
+      else page.drawText(l,{x:x0,y:y-s,size:s,font:f,color:K});
       y-=lh})}
   function gap(g){y-=g}
   function head(t){if(y-70<M)np();gap(10);para(t.toUpperCase(),{bold:true,size:11.5});
@@ -83,9 +90,13 @@ async function build(x){
     var sub=[e.org,e.when].filter(Boolean).join(" | ");para(sub);
     e.paras.forEach(function(p){para(p)});
     e.bullets.forEach(function(b){para(b,{bullet:true,indent:14})});gap(7)}
-  para(x.name,{bold:true,size:22,align:"center"});
-  para(x.title,{bold:true,size:11.5,align:"center"});gap(2);
-  para([x.loc,x.email,x.phone,x.linkedin].filter(Boolean).join(" | "),{size:10,align:"center"});
+  var P=70,hx=M,hw=CW,photo=null,y0=y;
+  try{photo=await loadPhoto(doc)}catch(err){photo=null}
+  if(photo){page.drawImage(photo,{x:M,y:H-M-P,width:P,height:P});hx=M+P+18;hw=CW-P-18}
+  para(x.name,{bold:true,size:22,align:"center",x0:hx,w:hw});
+  para(x.title,{bold:true,size:11.5,align:"center",x0:hx,w:hw,fit:true});gap(2);
+  para([x.loc,x.email,x.phone,x.linkedin].filter(Boolean).join(" | "),{size:10,align:"center",x0:hx,w:hw,fit:true});
+  if(photo&&y>y0-P)y=y0-P;
   head("Professional Summary");para(x.summary);
   head("Work Experience");x.exp.forEach(item);
   head("Education");x.edu.forEach(item);
