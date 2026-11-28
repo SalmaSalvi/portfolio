@@ -60,9 +60,8 @@ function gather(){
   };
 }
 function loadPhoto(doc){return new Promise(function(res,rej){var el=d.querySelector(".hero .avatar");if(!el)return rej();var im=new Image();im.crossOrigin="anonymous";
-  im.onload=function(){try{var S=300,c=d.createElement("canvas");c.width=c.height=S;var g=c.getContext("2d");g.beginPath();g.arc(S/2,S/2,S/2,0,Math.PI*2);g.clip();
-    var W0=im.naturalWidth,H0=im.naturalHeight,m=Math.min(W0,H0)*.78,sx=(W0-m)/2,sy=(H0-m)*.2;g.drawImage(im,sx,sy,m,m,0,0,S,S);
-    fetch(c.toDataURL("image/png")).then(function(r){return r.arrayBuffer()}).then(function(b){return doc.embedPng(b)}).then(res,rej)}catch(e){rej(e)}};
+  im.onload=function(){try{var W0=im.naturalWidth,H0=im.naturalHeight,S=360,c=d.createElement("canvas");c.height=S;c.width=Math.round(S*W0/H0);var g=c.getContext("2d");g.drawImage(im,0,0,c.width,c.height);
+    fetch(c.toDataURL("image/jpeg",.92)).then(function(r){return r.arrayBuffer()}).then(function(b){return doc.embedJpg(b)}).then(function(p){res({img:p,r:W0/H0})},rej)}catch(e){rej(e)}};
   im.onerror=rej;im.src=el.currentSrc||el.src})}
 async function build(x){
   var PL=window.PDFLib,doc=await PL.PDFDocument.create();
@@ -90,9 +89,9 @@ async function build(x){
     var sub=[e.org,e.when].filter(Boolean).join(" | ");para(sub);
     e.paras.forEach(function(p){para(p)});
     e.bullets.forEach(function(b){para(b,{bullet:true,indent:14})});gap(7)}
-  var P=70,hx=M,hw=CW,photo=null,y0=y;
+  var P=70,hx=M,hw=CW,photo=null,y0=y,pw=P;
   try{photo=await loadPhoto(doc)}catch(err){photo=null}
-  if(photo){page.drawImage(photo,{x:M,y:H-M-P,width:P,height:P});hx=M+P+18;hw=CW-P-18}
+  if(photo){pw=P*photo.r;page.drawImage(photo.img,{x:M,y:H-M-P,width:pw,height:P});page.drawRectangle({x:M,y:H-M-P,width:pw,height:P,borderColor:PL.rgb(.86,.86,.86),borderWidth:.75});hx=M+pw+18;hw=CW-pw-18}
   para(x.name,{bold:true,size:22,align:"center",x0:hx,w:hw});
   para(x.title,{bold:true,size:11.5,align:"center",x0:hx,w:hw,fit:true});gap(2);
   para([x.loc,x.email,x.phone,x.linkedin].filter(Boolean).join(" | "),{size:10,align:"center",x0:hx,w:hw,fit:true});
